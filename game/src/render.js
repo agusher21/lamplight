@@ -695,6 +695,13 @@ export class Renderer {
     ctx.save();
     ctx.translate(player.x, player.y + bob);
     const dir = Math.cos(player.facing) < 0 ? -1 : 1;
+
+    // the figure has weight: a contact shadow keeps it off the snow
+    ctx.fillStyle = 'rgba(6,12,18,0.42)';
+    ctx.beginPath();
+    ctx.ellipse(2, 1.5, 20, 7.5, 0, 0, 6.283);
+    ctx.fill();
+
     ctx.scale(dir * 1.35, 1.35);
 
     // lantern pool
@@ -724,6 +731,25 @@ export class Renderer {
     ctx.lineTo(-8, -26);
     ctx.closePath();
     ctx.fill();
+
+    // ink outline + warm rim: the silhouette has to hold against lit snow
+    ctx.strokeStyle = 'rgba(8,16,22,0.9)';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(-10, -30);
+    ctx.quadraticCurveTo(-16 - flap, -12, -13, 0);
+    ctx.lineTo(13, 0);
+    ctx.quadraticCurveTo(15, -14, 9, -30);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -34, 11, Math.PI, 0);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,214,150,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -34, 10.2, Math.PI * 1.02, Math.PI * 1.72);
+    ctx.stroke();
+
     // face
     ctx.fillStyle = '#e8c9a8';
     ctx.beginPath();

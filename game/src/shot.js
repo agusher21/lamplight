@@ -56,7 +56,7 @@ export function applyScene(game, name) {
       { x: 636, y: 536, angle: 0.35, life: 7.4 },
       { x: 660, y: 524, angle: 0.3, life: 6.6 },
     ];
-    wolves.list = [wolf(838, 566, 3.05, 'charge', 1, 1.3), wolf(452, 592, -0.5, 'stalk', 1, 1.05), wolf(946, 414, 2.2, 'stalk', 1, 0.95)];
+    wolves.list = [wolf(838, 566, 3.05, 'charge', 1, 1.3), wolf(452, 592, -0.5, 'stalk', 1, 1.05), wolf(946, 414, 2.2, 'stalk', 1, 0.95), wolf(506, 614, -2.1, 'gnaw', 1, 1.15)];
   } else if (name === 'night-siege') {
     clock.phase = 'night';
     clock.night = 3;
@@ -126,14 +126,14 @@ export function applyScene(game, name) {
     player.warmth = 19;
     player.inventory = { wood: 1, stone: 0, berry: 1 };
     player.spear = 1;
-    camp.fires = [{ x: 640, y: 520, fuel: 14, flicker: 4.2, embers: [] }];
+    camp.fires = [{ x: 640, y: 520, fuel: 26, flicker: 4.2, embers: [] }];
     camp.walls = [
       { x: 560, y: 500, angle: 0.2, hp: 12, maxHp: 46, shake: 0.4 },
       { x: 700, y: 496, angle: -0.1, hp: 46, maxHp: 46, shake: 0 },
       { x: 620, y: 640, angle: 3.0, hp: 30, maxHp: 46, shake: 0 },
       { x: 748, y: 596, angle: 2.6, hp: 46, maxHp: 46, shake: 0 },
     ];
-    wolves.list = [wolf(1010, 330, 0.1, 'charge', 0.55), wolf(300, 380, 0.2, 'charge', 0.35)];
+    wolves.list = [wolf(1010, 330, 0.1, 'charge', 0.5), wolf(300, 380, 0.2, 'charge', 0.35), wolf(872, 600, 3.0, 'charge', 0.8, 1.2)];
   }
   return game;
 }

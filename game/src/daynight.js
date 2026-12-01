@@ -85,7 +85,7 @@ export class DayNight {
   }
 
   get auroraAlpha() {
-    if (this.phase === 'night') return 0.35 + 0.25 * Math.sin(this.t * 0.35);
+    if (this.phase === 'night') return 0.58 + 0.22 * Math.sin(this.t * 0.35);
     if (this.phase === 'dawn') return 0.5 * (1 - this.progress);
     return 0;
   }

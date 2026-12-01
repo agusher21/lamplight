@@ -67,7 +67,7 @@ export const RECIPES = [
 export const PALETTE = {
   daySky: ['#bcd7e8', '#e8f2fa', '#f6fbff'],
   duskSky: ['#3b4a72', '#8d6a86', '#e2a08a'],
-  nightSky: ['#050a14', '#0b1526', '#152740'],
+  nightSky: ['#070d1a', '#0e1c32', '#1d3552'],
   dawnSky: ['#2a3c5e', '#7d7fa8', '#e6c3a8'],
   sun: '#fff4d6',
   moon: '#e9f1ff',

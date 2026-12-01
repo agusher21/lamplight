@@ -2,8 +2,8 @@
 
 export const SCENES = ['dusk-siege', 'night-siege', 'gathering', 'dawn'];
 
-function wolf(x, y, angle, state = 'charge', fade = 1) {
-  return { x, y, angle, speed: 96, state, bite: 0, hp: 1, ring: 190, anim: 1.4, fade, dead: 0 };
+function wolf(x, y, angle, state = 'charge', fade = 1, scale = 1) {
+  return { x, y, angle, speed: 96, state, bite: 0, hp: 1, ring: 190, anim: 1.4, fade, dead: 0, scale };
 }
 
 export function applyScene(game, name) {
@@ -22,6 +22,8 @@ export function applyScene(game, name) {
   player.alive = true;
   player.strikeFlash = 0;
   player.walking = false;
+  game.hud.toastLife = 0;
+  game.hud.floats = [];
 
   if (name === 'dusk-siege') {
     clock.phase = 'day';
@@ -40,21 +42,21 @@ export function applyScene(game, name) {
     player.moving = true;
     camp.fires = [
       { x: 566, y: 520, fuel: 82, flicker: 1.7, embers: [] },
-      { x: 742, y: 448, fuel: 40, flicker: 3.9, embers: [] },
+      { x: 776, y: 428, fuel: 52, flicker: 3.9, embers: [] },
     ];
     camp.walls = [
-      { x: 520, y: 604, angle: -0.3, hp: 44, maxHp: 46, shake: 0 },
-      { x: 592, y: 640, angle: 0.1, hp: 46, maxHp: 46, shake: 0 },
-      { x: 700, y: 636, angle: -0.1, hp: 38, maxHp: 46, shake: 0.6 },
-      { x: 776, y: 578, angle: 2.9, hp: 46, maxHp: 46, shake: 0 },
-      { x: 520, y: 470, angle: 0.7, hp: 46, maxHp: 46, shake: 0 },
+      { x: 528, y: 590, angle: -0.3, hp: 44, maxHp: 46, shake: 0 },
+      { x: 588, y: 622, angle: 0.1, hp: 46, maxHp: 46, shake: 0 },
+      { x: 688, y: 610, angle: -0.1, hp: 38, maxHp: 46, shake: 0.6 },
+      { x: 748, y: 548, angle: 2.9, hp: 46, maxHp: 46, shake: 0 },
+      { x: 512, y: 494, angle: 0.7, hp: 46, maxHp: 46, shake: 0 },
     ];
     world.footprints = [
       { x: 612, y: 548, angle: 0.4, life: 8 },
       { x: 636, y: 536, angle: 0.35, life: 7.4 },
       { x: 660, y: 524, angle: 0.3, life: 6.6 },
     ];
-    wolves.list = [wolf(856, 556, 3.05, 'charge'), wolf(452, 592, -0.5, 'stalk'), wolf(946, 414, 2.2, 'stalk')];
+    wolves.list = [wolf(838, 566, 3.05, 'charge', 1, 1.3), wolf(452, 592, -0.5, 'stalk', 1, 1.05), wolf(946, 414, 2.2, 'stalk', 1, 0.95)];
   } else if (name === 'night-siege') {
     clock.phase = 'night';
     clock.night = 3;
@@ -91,6 +93,8 @@ export function applyScene(game, name) {
     camp.walls = [{ x: 596, y: 500, angle: 0.1, hp: 46, maxHp: 46, shake: 0 }];
     const bush = world.nodes.find((n) => n.type === 'bush' && n.x === 470);
     if (bush) bush.uses = 1;
+    game.hud.float('+2 berries', 470, 512, '#ffb3b3');
+    game.hud.float('+2 wood', 566, 470, '#ffd98a');
   } else if (name === 'building') {
     clock.phase = 'day';
     clock.night = 2;

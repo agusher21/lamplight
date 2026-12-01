@@ -93,8 +93,12 @@ class Game {
     const input = this.input;
     if (input.consume('KeyE')) {
       const got = gatherNearby(this);
-      if (got) this.hud.say(`+${got.amount} ${got.item}`);
-      else this.hud.say('nothing within reach');
+      if (got) {
+        this.hud.say(`+${got.amount} ${got.item}`);
+        this.hud.float(`+${got.amount} ${got.item}`, this.player.x, this.player.y - 46);
+      } else {
+        this.hud.say('nothing within reach');
+      }
     }
     if (input.consume('KeyF')) {
       const fire = refuelNearby(this);

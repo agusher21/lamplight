@@ -145,8 +145,8 @@ export class Renderer {
       }
       ctx.closePath();
       const grad = ctx.createLinearGradient(0, baseY - 20, 0, baseY + 180);
-      grad.addColorStop(0, rgba(colour, alpha * 0.32));
-      grad.addColorStop(0.55, rgba(colour, alpha * 0.12));
+      grad.addColorStop(0, rgba(colour, Math.min(1, alpha) * 0.42));
+      grad.addColorStop(0.55, rgba(colour, Math.min(1, alpha) * 0.18));
       grad.addColorStop(1, rgba(colour, 0));
       ctx.fillStyle = grad;
       ctx.fill();
@@ -363,7 +363,7 @@ export class Renderer {
     ctx.save();
     ctx.translate(wall.x + (Math.random() - 0.5) * shake, wall.y);
     ctx.rotate(wall.angle);
-    const stake = mixHex(PALETTE.wood, '#1a120c', clock.dark * 0.8);
+    const stake = mixHex('#8a6240', '#3a281c', clock.dark * 0.55);
     for (let i = -3; i <= 3; i += 1) {
       const h = 40 - Math.abs(i) * 2.2;
       ctx.fillStyle = stake;
@@ -373,7 +373,10 @@ export class Renderer {
       ctx.lineTo(i * 11 + 4.4, 0);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = rgba('#dfeaf3', 0.75);
+      ctx.strokeStyle = 'rgba(24,14,8,0.75)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = rgba('#eaf3fb', 0.8);
       ctx.beginPath();
       ctx.moveTo(i * 11, -h);
       ctx.lineTo(i * 11 + 4.4, -h + 5);
@@ -394,13 +397,13 @@ export class Renderer {
     const alive = fire.fuel > 0;
     const radius = FIRE.radius * (0.5 + 0.5 * Math.sqrt(clamp(fire.fuel / FIRE.fuelMax, 0, 1)));
     // warm pool on the snow
-    const pool = ctx.createRadialGradient(fire.x, fire.y, 4, fire.x, fire.y, radius * 1.1);
-    pool.addColorStop(0, rgba('#ffc463', alive ? 0.42 : 0.07));
-    pool.addColorStop(0.4, rgba('#e2622c', alive ? 0.18 : 0.03));
+    const pool = ctx.createRadialGradient(fire.x, fire.y, 4, fire.x, fire.y, radius * 0.92);
+    pool.addColorStop(0, rgba('#ffc463', alive ? 0.34 : 0.06));
+    pool.addColorStop(0.4, rgba('#e2622c', alive ? 0.14 : 0.02));
     pool.addColorStop(1, rgba('#e2622c', 0));
     ctx.fillStyle = pool;
     ctx.beginPath();
-    ctx.ellipse(fire.x, fire.y + 4, radius * 1.1, radius * 0.58, 0, 0, 6.283);
+    ctx.ellipse(fire.x, fire.y + 4, radius * 0.92, radius * 0.5, 0, 0, 6.283);
     ctx.fill();
 
     // the ring of stones
@@ -446,6 +449,22 @@ export class Renderer {
       ctx.lineTo(fire.x + 12, fire.y + 4);
       ctx.stroke();
 
+      // the wood and stone dragged in from the treeline, stacked beside the fire
+      ctx.strokeStyle = '#7a5638';
+      ctx.lineWidth = 7;
+      for (let i = 0; i < 3; i += 1) {
+        ctx.beginPath();
+        ctx.moveTo(fire.x + 26, fire.y + 14 + i * 5);
+        ctx.lineTo(fire.x + 46, fire.y + 12 + i * 5);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#6b7682';
+      for (const [dx, dy, r] of [[52, 16, 5], [59, 19, 4], [55, 24, 4.6]]) {
+        ctx.beginPath();
+        ctx.ellipse(fire.x + dx, fire.y + dy, r, r * 0.8, 0, 0, 6.283);
+        ctx.fill();
+      }
+
       for (const ember of fire.embers) {
         ctx.fillStyle = rgba('#ffca6a', clamp(ember.life, 0, 1) * 0.85);
         ctx.beginPath();
@@ -462,11 +481,12 @@ export class Renderer {
 
   drawWolf(ctx, wolf, clock, time) {
     const fade = clamp(wolf.fade, 0, 1);
+    const scale = wolf.scale || 1;
     ctx.save();
     ctx.translate(wolf.x, wolf.y);
     ctx.globalAlpha = fade;
     const dir = Math.cos(wolf.angle) < 0 ? -1 : 1;
-    ctx.scale(dir, 1);
+    ctx.scale(dir * scale, scale);
     const body = mixHex(PALETTE.wolf, '#0a0f15', clock.dark * 0.6);
     const step = Math.sin(wolf.anim) * 3;
 
@@ -651,7 +671,7 @@ export class Renderer {
     if (darkness < 0.03) return;
     const dctx = this.darkCtx;
     dctx.clearRect(0, 0, VIEW.width, VIEW.height);
-    dctx.fillStyle = rgba('#060e1a', 0.6 * darkness);
+    dctx.fillStyle = rgba('#06101f', 0.5 * darkness);
     dctx.fillRect(0, 0, VIEW.width, VIEW.height);
     dctx.globalCompositeOperation = 'destination-out';
     for (const fire of camp.fires) {
@@ -682,7 +702,7 @@ export class Renderer {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const moon = ctx.createRadialGradient(360, 120, 40, 360, 120, 780);
-    moon.addColorStop(0, rgba('#8fc0e8', 0.14 * darkness));
+    moon.addColorStop(0, rgba('#9ccbee', 0.22 * darkness));
     moon.addColorStop(1, rgba('#5f86ad', 0));
     ctx.fillStyle = moon;
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
@@ -695,8 +715,8 @@ export class Renderer {
       if (fire.fuel <= 0) continue;
       const radius = camp.radiusOf(fire) * 1.35;
       const warm = ctx.createRadialGradient(fire.x, fire.y - 10, 8, fire.x, fire.y - 10, radius);
-      warm.addColorStop(0, rgba('#ffb44d', 0.3 * darkness + 0.06));
-      warm.addColorStop(0.5, rgba('#e2622c', 0.1 * darkness + 0.02));
+      warm.addColorStop(0, rgba('#ffb44d', 0.2 * darkness + 0.05));
+      warm.addColorStop(0.5, rgba('#e2622c', 0.07 * darkness + 0.02));
       warm.addColorStop(1, rgba('#e2622c', 0));
       ctx.fillStyle = warm;
       ctx.beginPath();
@@ -739,7 +759,7 @@ export class Renderer {
   drawVignette(ctx, clock) {
     const vg = ctx.createRadialGradient(VIEW.width / 2, VIEW.height / 2, VIEW.height * 0.34, VIEW.width / 2, VIEW.height / 2, VIEW.height * 0.95);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, `rgba(2,6,12,${0.22 + clock.dark * 0.22})`);
+    vg.addColorStop(1, `rgba(2,6,12,${0.16 + clock.dark * 0.18})`);
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   }

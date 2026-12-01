@@ -1,0 +1,6 @@
+[
+  { "name": "1-dusk-siege.jpg", "query": "?shot=dusk-siege&seed=7", "what": "cover: dusk, two fires, the palisade, the pack closing in, spear out" },
+  { "name": "2-night.jpg", "query": "?shot=night-siege&seed=7", "what": "deep night under the aurora, wolves circling the firelight" },
+  { "name": "3-day-gathering.jpg", "query": "?shot=gathering&seed=7", "what": "day: stripping a berry bush at the camp with a fire already built" },
+  { "name": "4-dawn.jpg", "query": "?shot=dawn&seed=7", "what": "dawn of the fourth night: low fire, low health, the pack fading back" }
+]

@@ -41,9 +41,11 @@ export class Renderer {
     this.drawSky(ctx, sky, clock, time);
     this.drawAurora(ctx, clock, time);
     this.drawSea(ctx, clock, world, time);
+    this.drawIceCracks(ctx, clock, time);
     this.drawGround(ctx, clock, world, time);
     this.drawTufts(ctx, world, clock);
     this.drawFootprints(ctx, world);
+    this.drawWreck(ctx, clock, time);
 
     const behind = [];
     for (const node of world.nodes) behind.push({ y: node.y, kind: 'node', node });
@@ -70,6 +72,121 @@ export class Renderer {
       if (item.kind === 'wolf') this.drawWolf(ctx, item.wolf, clock, time);
       else this.drawPlayer(ctx, player, clock, time);
     }
+    this.drawForeground(ctx, clock, time);
+    this.drawSparkle(ctx, clock, time);
+  }
+
+  // The ribs of a boat that did not make it ashore, half-buried where the shingle meets the snow.
+  drawWreck(ctx, clock, time) {
+    const bx = 706;
+    const by = 288;
+    const wood = mixHex('#4b3a2c', '#1b2733', clock.dark * 0.85);
+    const rib = mixHex('#6b543d', '#243342', clock.dark * 0.85);
+    const snow = mixHex('#e6eff7', '#3b5a74', clock.dark * 0.85);
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(-0.1);
+    ctx.fillStyle = wood;
+    ctx.beginPath();
+    ctx.moveTo(-58, 0);
+    ctx.quadraticCurveTo(-30, -26, 30, -22);
+    ctx.quadraticCurveTo(62, -18, 74, 6);
+    ctx.quadraticCurveTo(20, 16, -58, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = rib;
+    ctx.lineWidth = 4;
+    for (let i = -3; i <= 3; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(i * 16, 2);
+      ctx.quadraticCurveTo(i * 16 + 4, -18, i * 16 + 10, -22);
+      ctx.stroke();
+    }
+    ctx.fillStyle = snow;
+    ctx.beginPath();
+    ctx.ellipse(-4, -20, 46, 7, -0.1, 0, 6.283);
+    ctx.fill();
+    // a broken mast leaning out of the hull
+    ctx.strokeStyle = wood;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(14, -18);
+    ctx.lineTo(36, -66);
+    ctx.stroke();
+    ctx.fillStyle = snow;
+    ctx.beginPath();
+    ctx.ellipse(36, -66, 7, 3, -0.5, 0, 6.283);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Fractures in the ice sheet, fixed by the seed so the sea reads as frozen, not as water.
+  drawIceCracks(ctx, clock, time) {
+    const rng = makeRandom(this.seed ^ 0x2b1f);
+    ctx.strokeStyle = rgba('#dff1ff', 0.16 + 0.1 * (1 - clock.dark));
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 11; i += 1) {
+      let x = rand.range(rng, 0, VIEW.width);
+      let y = rand.range(rng, WORLD.seaLine - 96, WORLD.seaLine - 12);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let s = 0; s < 5; s += 1) {
+        x += rand.range(rng, -46, 60);
+        y += rand.range(rng, -9, 9);
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  // A bough hanging into the top of the frame: the depth cue that says the shore is bigger than the shot.
+  drawForeground(ctx, clock, time) {
+    const dark = mixHex('#12252b', '#060e14', clock.dark * 0.6);
+    const sway = Math.sin(time * 0.5) * 3;
+    ctx.save();
+    ctx.translate(-10, -18);
+    ctx.fillStyle = dark;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(150, 26 + sway, 268, 96 + sway);
+    ctx.quadraticCurveTo(150, 62 + sway, 0, 52);
+    ctx.closePath();
+    ctx.fill();
+    for (let i = 0; i < 9; i += 1) {
+      const t = i / 8;
+      const px = 30 + t * 220;
+      const py = 18 + t * 74 + sway;
+      const len = 34 - t * 12;
+      ctx.fillStyle = dark;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + 6, py + len);
+      ctx.lineTo(px - 5, py + len * 0.9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + len * 0.8, py + len * 0.5);
+      ctx.lineTo(px + 2, py + 5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Snow catching the light: small, sparse, never busy.
+  drawSparkle(ctx, clock, time) {
+    const rng = makeRandom(this.seed ^ 0x77c1);
+    ctx.fillStyle = rgba('#ffffff', 0.5 + 0.2 * (1 - clock.dark));
+    for (let i = 0; i < 46; i += 1) {
+      const x = rand.range(rng, 0, VIEW.width);
+      const y = rand.range(rng, WORLD.shoreLine, VIEW.height - 40);
+      const tw = 0.5 + 0.5 * Math.sin(time * 2.2 + i);
+      if (tw < 0.45) continue;
+      ctx.globalAlpha = (tw - 0.45) * 0.9;
+      ctx.fillRect(x, y, 2.2, 2.2);
+    }
+    ctx.globalAlpha = 1;
   }
 
   drawSky(ctx, sky, clock, time) {
@@ -578,7 +695,7 @@ export class Renderer {
     ctx.save();
     ctx.translate(player.x, player.y + bob);
     const dir = Math.cos(player.facing) < 0 ? -1 : 1;
-    ctx.scale(dir, 1);
+    ctx.scale(dir * 1.35, 1.35);
 
     // lantern pool
     const lamp = ctx.createRadialGradient(14, -22, 2, 14, -22, 64);
@@ -649,6 +766,29 @@ export class Renderer {
       ctx.lineTo(27 + thrust * 12, -24 - thrust * 4);
       ctx.closePath();
       ctx.fill();
+    }
+
+    // the axe, swinging while something is being stripped or raised
+    if (player.actionTimer > 0) {
+      const k = 1 - player.actionTimer / 0.42;
+      const swing = player.action === 'chop' ? -1.25 + k * 2.1 : -0.5 + k * 1.4;
+      ctx.save();
+      ctx.translate(7, -21);
+      ctx.rotate(swing);
+      ctx.strokeStyle = '#8a6a44';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.lineTo(0, -19);
+      ctx.stroke();
+      ctx.fillStyle = '#dbe7f0';
+      ctx.beginPath();
+      ctx.moveTo(-3, -19);
+      ctx.lineTo(9, -25);
+      ctx.lineTo(9, -13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
     // breath in the cold

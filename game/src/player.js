@@ -15,6 +15,8 @@ export class Player {
     this.warmth = 92;
     this.inventory = { wood: 0, stone: 0, berry: 0 };
     this.spear = 0;           // 0 or 1
+    this.action = '';         // 'chop' | 'build' | ''
+    this.actionTimer = 0;
     this.strikeTimer = 0;
     this.strikeFlash = 0;
     this.hurtFlash = 0;
@@ -85,6 +87,7 @@ export class Player {
   update(dt, { clock, nearFire, blizzard }) {
     if (!this.alive) return;
     this.strikeTimer = Math.max(0, this.strikeTimer - dt);
+    this.actionTimer = Math.max(0, this.actionTimer - dt);
     this.strikeFlash = Math.max(0, this.strikeFlash - dt);
     this.hurtFlash = Math.max(0, this.hurtFlash - dt);
     this.gatherPulse = Math.max(0, this.gatherPulse - dt * 2.2);

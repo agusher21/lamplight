@@ -93,6 +93,8 @@ export function applyScene(game, name) {
     camp.walls = [{ x: 596, y: 500, angle: 0.1, hp: 46, maxHp: 46, shake: 0 }];
     const bush = world.nodes.find((n) => n.type === 'bush' && n.x === 470);
     if (bush) bush.uses = 1;
+    player.action = 'chop';
+    player.actionTimer = 0.24;
     game.hud.float('+2 berries', 470, 512, '#ffb3b3');
     game.hud.float('+2 wood', 566, 470, '#ffd98a');
   } else if (name === 'building') {

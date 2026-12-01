@@ -11,6 +11,8 @@ export function gatherNearby(state) {
   if (!yieldOf) return null;
   player.add(yieldOf.item, yieldOf.amount);
   player.gatherPulse = 1;
+  player.action = 'chop';
+  player.actionTimer = 0.38;
   return { node, ...yieldOf };
 }
 
@@ -29,7 +31,12 @@ export function buildSlot(state, recipeId) {
   const recipe = recipes.find((r) => r.id === recipeId);
   if (!recipe) return null;
   const point = buildPoint(player);
-  return camp.craft(recipe, player, point.x, point.y);
+  const built = camp.craft(recipe, player, point.x, point.y);
+  if (built) {
+    player.action = 'build';
+    player.actionTimer = 0.42;
+  }
+  return built;
 }
 
 export function useSpear(state) {
